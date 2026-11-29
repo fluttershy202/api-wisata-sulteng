@@ -627,6 +627,21 @@ async function router(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const segmen = url.pathname.split('/').filter(Boolean);
 
+  // Endpoint publik dokumentasi OpenAPI: GET /openapi.yaml (tanpa API key)
+  if (segmen[0] === 'openapi.yaml' && segmen.length === 1) {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return kirimError(res, 405, `Method ${req.method} tidak didukung pada endpoint ini`);
+    }
+    const yamlPath = path.join(__dirname, 'openapi.yaml');
+    const isiYaml = await fs.readFile(yamlPath, 'utf8');
+    res.writeHead(200, {
+      'Content-Type': 'text/yaml; charset=utf-8',
+      'Content-Length': Buffer.byteLength(isiYaml)
+    });
+    return res.end(isiYaml);
+  }
+
   const aplikasi = await periksaApiKey(req);
   console.log(`aplikasi: ${aplikasi.client}`);
 

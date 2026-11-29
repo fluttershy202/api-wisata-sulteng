@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API Wisata Sulawesi Tengah
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     API destinasi wisata Sulawesi Tengah. Seluruh request wajib menyertakan
     API key. Menambah dan menghapus data memerlukan token dari endpoint /login.
@@ -19,10 +19,26 @@ tags:
     description: Pengelolaan destinasi wisata v1 dan v2
   - name: Regions
     description: Informasi wilayah kabupaten/kota di Sulawesi Tengah
+  - name: Documentation
+    description: Spesifikasi kontrak API publik
 security:
   - ApiKeyAuth: []
 
 paths:
+  /openapi.yaml:
+    get:
+      tags: [Documentation]
+      summary: Mengambil dokumen spesifikasi OpenAPI
+      description: Menyajikan file openapi.yaml secara publik tanpa mewajibkan API key
+      security: []
+      responses:
+        '200':
+          description: Dokumen spesifikasi YAML berhasil diambil
+          content:
+            text/yaml:
+              schema:
+                type: string
+
   /login:
     post:
       tags: [Login]
