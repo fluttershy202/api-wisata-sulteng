@@ -455,7 +455,7 @@ async function tanganiLogin(req, res) {
   );
 
   if (!user || !passwordCocok(input.password, user)) {
-    return kirimError(401, "Username atau password salah");
+    return kirimError(res, 401, "Username atau password salah");
   }
 
   kirimJSON(res, 200, {
