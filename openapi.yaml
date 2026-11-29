@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API Wisata Sulawesi Tengah
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     API destinasi wisata Sulawesi Tengah. Seluruh request wajib menyertakan
     API key. Menambah dan menghapus data memerlukan token dari endpoint /login.
@@ -14,7 +14,11 @@ servers:
     description: Server praktikum
 tags:
   - name: Login
+    description: Endpoint autentikasi pengguna
   - name: Destinations
+    description: Pengelolaan destinasi wisata
+  - name: Regions
+    description: Informasi wilayah kabupaten/kota di Sulawesi Tengah
 security:
   - ApiKeyAuth: []
 
@@ -51,6 +55,13 @@ paths:
           schema:
             type: string
           example: pantai
+        - name: regionId
+          in: query
+          required: false
+          description: Menyaring destinasi berdasarkan id region
+          schema:
+            type: integer
+          example: 3
       responses:
         '200':
           description: Daftar destinasi
@@ -114,6 +125,31 @@ paths:
           $ref: '#/components/responses/TidakDikenali'
         '404':
           $ref: '#/components/responses/TidakDitemukan'
+    put:
+      tags: [Destinations]
+      summary: Memperbarui destinasi
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationInput'
+      responses:
+        '200':
+          description: Destinasi berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
     delete:
       tags: [Destinations]
       summary: Menghapus destinasi (hanya admin)
@@ -127,6 +163,46 @@ paths:
           $ref: '#/components/responses/TidakDikenali'
         '403':
           $ref: '#/components/responses/TidakBerhak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
+  /v2/regions:
+    get:
+      tags: [Regions]
+      summary: Membaca daftar wilayah (regions)
+      responses:
+        '200':
+          description: Daftar seluruh wilayah di Sulawesi Tengah
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Region'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /v2/regions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Nomor id wilayah
+        schema:
+          type: integer
+        example: 1
+    get:
+      tags: [Regions]
+      summary: Membaca detail satu wilayah
+      responses:
+        '200':
+          description: Data wilayah berdasarkan id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Region'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
         '404':
           $ref: '#/components/responses/TidakDitemukan'
 
@@ -182,6 +258,21 @@ components:
         regionId:
           type: integer
           example: 5
+    Region:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Palu
+        latitude:
+          type: number
+          example: -0.89
+        longitude:
+          type: number
+          example: 119.87
     LoginRequest:
       type: object
       required: [username, password]
